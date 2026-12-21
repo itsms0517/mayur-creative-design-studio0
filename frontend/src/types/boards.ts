@@ -7,7 +7,7 @@ export interface BoardSlot {
   theme?: "dark" | "light";
 }
 
-export type BoardLayout = "brand-identity" | "grid-3x3";
+export type BoardLayout = "brand-identity" | "brand-flyer" | "grid-3x3";
 
 export interface PortfolioBoard {
   id: string;

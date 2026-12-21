@@ -85,7 +85,7 @@ export const DEFAULT_BOARDS: PortfolioBoard[] = [
     category: "Brand Flyer",
     metaLabel: "CAMPAIGN",
     metaValue: "Upload Flyer Posts Separately",
-    layout: "grid-3x3",
+    layout: "brand-flyer",
     frameColor: "white",
     slots: [
       {
@@ -130,7 +130,7 @@ export const DEFAULT_BOARDS: PortfolioBoard[] = [
         caption: "Campaign Post 06",
         theme: "dark",
       },
-      ...makeSlots("bf-extra", ["Flyer 07", "Flyer 08", "Flyer 09"], "dark"),
+      ...makeSlots("bf-extra", ["Flyer 07", "Flyer 08", "Flyer 09", "Flyer 10"], "dark"),
     ],
   },
   {
@@ -139,7 +139,7 @@ export const DEFAULT_BOARDS: PortfolioBoard[] = [
     category: "Logo Design",
     metaLabel: "COLLECTION",
     metaValue: "Dark Monograms & Wordmarks",
-    layout: "grid-3x3",
+    layout: "brand-flyer",
     frameColor: "white",
     slots: makeSlots(
       "logo-dark",
@@ -153,7 +153,7 @@ export const DEFAULT_BOARDS: PortfolioBoard[] = [
     category: "Logo Design",
     metaLabel: "COLLECTION",
     metaValue: "Light Marks & Identity Icons",
-    layout: "grid-3x3",
+    layout: "brand-flyer",
     frameColor: "black",
     slots: makeSlots(
       "logo-light",
@@ -167,7 +167,7 @@ export const DEFAULT_BOARDS: PortfolioBoard[] = [
     category: "Album/Music Arts",
     metaLabel: "CATEGORY",
     metaValue: "Cover Art & Visualizers",
-    layout: "grid-3x3",
+    layout: "brand-flyer",
     frameColor: "white",
     slots: [
       {
@@ -197,7 +197,7 @@ export const DEFAULT_BOARDS: PortfolioBoard[] = [
     category: "Others",
     metaLabel: "ARCHIVE",
     metaValue: "Illustrations & Posters",
-    layout: "grid-3x3",
+    layout: "brand-flyer",
     frameColor: "white",
     slots: makeSlots(
       "oth",

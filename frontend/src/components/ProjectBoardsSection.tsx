@@ -161,6 +161,36 @@ export function ProjectBoardsSection({ boards }: ProjectBoardsSectionProps) {
                       ))}
                     </div>
                   </div>
+                ) : board.layout === "brand-flyer" ? (
+                  /* Exact 5-column, 10-slot Brand Flyer wireframe layout */
+                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2 overflow-hidden lg:aspect-[16/8.2]">
+                    {[
+                      { slice: [0, 2], rows: "grid-rows-[1fr_1.75fr]" },
+                      { slice: [2, 4], rows: "grid-rows-[1.18fr_1fr]" },
+                      { slice: [4, 6], rows: "grid-rows-[1.18fr_1fr]" },
+                      { slice: [6, 8], rows: "grid-rows-[1.18fr_1fr]" },
+                      { slice: [8, 10], rows: "grid-rows-[1fr_1.75fr]" },
+                    ].map((col, colIdx) => (
+                      <div
+                        key={colIdx}
+                        className={`grid ${col.rows} gap-2 min-h-[340px] lg:min-h-0 min-w-0 h-full`}
+                      >
+                        {board.slots.slice(col.slice[0], col.slice[1]).map((slot) => (
+                          <div
+                            key={slot.id}
+                            className="relative w-full h-full min-h-0 min-w-0 overflow-hidden"
+                          >
+                            <SlotTile
+                              slot={slot}
+                              onSelect={(s) =>
+                                setSelectedSlot({ boardTitle: board.title, slot: s })
+                              }
+                            />
+                          </div>
+                        ))}
+                      </div>
+                    ))}
+                  </div>
                 ) : (
                   /* Full-width 3x3 square presentation grid (comfortable wide aspect on desktop) */
                   <div

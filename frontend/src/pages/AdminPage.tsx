@@ -486,7 +486,118 @@ export default function AdminPage() {
                           alt={profile.name}
                           className="h-full w-full object-cover grayscale"
                         />
-                      ) : (
+                      ) : activeBoard.layout === "brand-flyer" ? (
+                      <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-5 gap-2.5">
+                        {[
+                          { indices: [0, 1], rows: "grid-rows-[1fr_1.55fr]", labels: ["Top L · Square", "Bot L · Tall"] },
+                          { indices: [2, 3], rows: "grid-rows-[1.18fr_1fr]", labels: ["Top C1 · Tall", "Bot C1 · Box"] },
+                          { indices: [4, 5], rows: "grid-rows-[1.18fr_1fr]", labels: ["Top C2 · Tall", "Bot C2 · Box"] },
+                          { indices: [6, 7], rows: "grid-rows-[1.18fr_1fr]", labels: ["Top C3 · Tall", "Bot C3 · Box"] },
+                          { indices: [8, 9], rows: "grid-rows-[1fr_1.55fr]", labels: ["Top R · Square", "Bot R · Tall"] },
+                        ].map((col, colIdx) => (
+                          <div key={colIdx} className={`grid ${col.rows} gap-2.5`}>
+                            {col.indices.map((slotIdx, rowIdx) => {
+                              const slot = activeBoard.slots[slotIdx];
+                              if (!slot) return null;
+                              return (
+                                <div
+                                  key={slot.id}
+                                  className="rounded-md border border-canvas-border bg-canvas-soft p-2 flex flex-col gap-2 min-h-0"
+                                >
+                                  <div className="flex items-center justify-between text-[10px] text-ink-dim shrink-0">
+                                    <span className="font-semibold text-ink">
+                                      #{slotIdx + 1} · {col.labels[rowIdx]}
+                                    </span>
+                                    <select
+                                      value={slot.theme || "dark"}
+                                      onChange={(e) =>
+                                        void handleSaveSlotMeta(slot.id, {
+                                          theme: e.target.value as "dark" | "light",
+                                        })
+                                      }
+                                      aria-label={`Slot ${slotIdx + 1} background`}
+                                      className="rounded border border-canvas-border bg-canvas-card px-1 py-0.5 text-[10px] text-ink-soft"
+                                    >
+                                      <option value="dark">Dark</option>
+                                      <option value="light">Light</option>
+                                    </select>
+                                  </div>
+
+                                  <div
+                                    className={`relative flex-1 min-h-[100px] w-full overflow-hidden rounded border border-canvas-border flex items-center justify-center ${
+                                      slot.theme === "light" ? "bg-[#F5F5F3]" : "bg-[#0B0B0C]"
+                                    }`}
+                                  >
+                                    {slot.url ? (
+                                      <img
+                                        src={slot.url}
+                                        alt={slot.alt}
+                                        className="absolute inset-0 h-full w-full object-cover"
+                                      />
+                                    ) : (
+                                      <span
+                                        className={`text-xs font-display font-bold ${
+                                          slot.theme === "light"
+                                            ? "text-black/40"
+                                            : "text-white/30"
+                                        }`}
+                                      >
+                                        {slot.label || `Slot ${slotIdx + 1}`}
+                                      </span>
+                                    )}
+                                  </div>
+
+                                  <input
+                                    type="text"
+                                    placeholder="Caption / Title"
+                                    value={slot.caption || ""}
+                                    onChange={(e) =>
+                                      void handleSaveSlotMeta(slot.id, {
+                                        caption: e.target.value,
+                                        alt: e.target.value || `Slot ${slotIdx + 1}`,
+                                      })
+                                    }
+                                    className="w-full rounded border border-canvas-border bg-canvas-card px-2 py-1 text-[11px] text-ink placeholder:text-ink-dim focus:border-amber-warm focus:outline-none shrink-0"
+                                  />
+
+                                  <div className="flex items-center gap-1.5 shrink-0">
+                                    <label className="flex-1 cursor-pointer inline-flex items-center justify-center gap-1 rounded bg-white px-2 py-1.5 text-[11px] font-semibold text-black hover:bg-ink transition-colors">
+                                      <Upload className="h-3 w-3" />
+                                      {uploadingSlotId === slot.id
+                                        ? "Uploading..."
+                                        : slot.url
+                                        ? "Replace"
+                                        : "Upload"}
+                                      <input
+                                        type="file"
+                                        accept="image/*"
+                                        className="sr-only"
+                                        onChange={(e) => {
+                                          const file = e.target.files?.[0];
+                                          if (file) void handleUploadSlotImage(slot.id, file);
+                                          e.target.value = "";
+                                        }}
+                                      />
+                                    </label>
+
+                                    {slot.url && (
+                                      <button
+                                        type="button"
+                                        onClick={() => void handleRemoveSlotImage(slot.id)}
+                                        aria-label={`Remove image from slot ${slotIdx + 1}`}
+                                        className="rounded border border-canvas-border p-1.5 text-ink-dim hover:text-red-400 hover:border-red-900/60 transition-colors"
+                                      >
+                                        <Trash2 className="h-3 w-3" />
+                                      </button>
+                                    )}
+                                  </div>
+                                </div>
+                              );
+                            })}
+                          </div>
+                        ))}
+                      </div>
+                    ) : (
                         <span className="text-xs text-ink-dim">MS</span>
                       )}
                     </div>
@@ -675,11 +786,19 @@ export default function AdminPage() {
                   <div className="rounded-lg border border-canvas-border bg-canvas-card/90 p-5">
                     <div className="mb-4">
                       <h3 className="text-xs uppercase tracking-[0.16em] text-ink-soft font-semibold">
-                        Individual Image Slots ({activeBoard.layout === "brand-identity" ? 8 : activeBoard.slots.length})
+                        Individual Image Slots (
+                        {activeBoard.layout === "brand-identity"
+                          ? 8
+                          : activeBoard.layout === "brand-flyer"
+                          ? 10
+                          : activeBoard.slots.length}
+                        )
                       </h3>
                       <p className="text-xs text-ink-dim mt-1">
                         {activeBoard.layout === "brand-identity"
                           ? "Slots match the exact Brand Identity collage proportions — upload each box separately."
+                          : activeBoard.layout === "brand-flyer"
+                          ? "Slots match the exact 5-column Brand Flyer collage proportions — upload each box separately."
                           : "Each image uploads independently to the backend database."}
                       </p>
                     </div>
@@ -722,6 +841,228 @@ export default function AdminPage() {
 
                                   <div
                                     className={`relative flex-1 min-h-[110px] w-full overflow-hidden rounded border border-canvas-border flex items-center justify-center ${
+                                      slot.theme === "light" ? "bg-[#F5F5F3]" : "bg-[#0B0B0C]"
+                                    }`}
+                                  >
+                                    {slot.url ? (
+                                      <img
+                                        src={slot.url}
+                                        alt={slot.alt}
+                                        className="absolute inset-0 h-full w-full object-cover"
+                                      />
+                                    ) : activeBoard.layout === "brand-flyer" ? (
+                      <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-5 gap-2.5">
+                        {[
+                          { indices: [0, 1], rows: "grid-rows-[1fr_1.55fr]", labels: ["Top L · Square", "Bot L · Tall"] },
+                          { indices: [2, 3], rows: "grid-rows-[1.18fr_1fr]", labels: ["Top C1 · Tall", "Bot C1 · Box"] },
+                          { indices: [4, 5], rows: "grid-rows-[1.18fr_1fr]", labels: ["Top C2 · Tall", "Bot C2 · Box"] },
+                          { indices: [6, 7], rows: "grid-rows-[1.18fr_1fr]", labels: ["Top C3 · Tall", "Bot C3 · Box"] },
+                          { indices: [8, 9], rows: "grid-rows-[1fr_1.55fr]", labels: ["Top R · Square", "Bot R · Tall"] },
+                        ].map((col, colIdx) => (
+                          <div key={colIdx} className={`grid ${col.rows} gap-2.5`}>
+                            {col.indices.map((slotIdx, rowIdx) => {
+                              const slot = activeBoard.slots[slotIdx];
+                              if (!slot) return null;
+                              return (
+                                <div
+                                  key={slot.id}
+                                  className="rounded-md border border-canvas-border bg-canvas-soft p-2 flex flex-col gap-2 min-h-0"
+                                >
+                                  <div className="flex items-center justify-between text-[10px] text-ink-dim shrink-0">
+                                    <span className="font-semibold text-ink">
+                                      #{slotIdx + 1} · {col.labels[rowIdx]}
+                                    </span>
+                                    <select
+                                      value={slot.theme || "dark"}
+                                      onChange={(e) =>
+                                        void handleSaveSlotMeta(slot.id, {
+                                          theme: e.target.value as "dark" | "light",
+                                        })
+                                      }
+                                      aria-label={`Slot ${slotIdx + 1} background`}
+                                      className="rounded border border-canvas-border bg-canvas-card px-1 py-0.5 text-[10px] text-ink-soft"
+                                    >
+                                      <option value="dark">Dark</option>
+                                      <option value="light">Light</option>
+                                    </select>
+                                  </div>
+
+                                  <div
+                                    className={`relative flex-1 min-h-[100px] w-full overflow-hidden rounded border border-canvas-border flex items-center justify-center ${
+                                      slot.theme === "light" ? "bg-[#F5F5F3]" : "bg-[#0B0B0C]"
+                                    }`}
+                                  >
+                                    {slot.url ? (
+                                      <img
+                                        src={slot.url}
+                                        alt={slot.alt}
+                                        className="absolute inset-0 h-full w-full object-cover"
+                                      />
+                                    ) : (
+                                      <span
+                                        className={`text-xs font-display font-bold ${
+                                          slot.theme === "light"
+                                            ? "text-black/40"
+                                            : "text-white/30"
+                                        }`}
+                                      >
+                                        {slot.label || `Slot ${slotIdx + 1}`}
+                                      </span>
+                                    )}
+                                  </div>
+
+                                  <input
+                                    type="text"
+                                    placeholder="Caption / Title"
+                                    value={slot.caption || ""}
+                                    onChange={(e) =>
+                                      void handleSaveSlotMeta(slot.id, {
+                                        caption: e.target.value,
+                                        alt: e.target.value || `Slot ${slotIdx + 1}`,
+                                      })
+                                    }
+                                    className="w-full rounded border border-canvas-border bg-canvas-card px-2 py-1 text-[11px] text-ink placeholder:text-ink-dim focus:border-amber-warm focus:outline-none shrink-0"
+                                  />
+
+                                  <div className="flex items-center gap-1.5 shrink-0">
+                                    <label className="flex-1 cursor-pointer inline-flex items-center justify-center gap-1 rounded bg-white px-2 py-1.5 text-[11px] font-semibold text-black hover:bg-ink transition-colors">
+                                      <Upload className="h-3 w-3" />
+                                      {uploadingSlotId === slot.id
+                                        ? "Uploading..."
+                                        : slot.url
+                                        ? "Replace"
+                                        : "Upload"}
+                                      <input
+                                        type="file"
+                                        accept="image/*"
+                                        className="sr-only"
+                                        onChange={(e) => {
+                                          const file = e.target.files?.[0];
+                                          if (file) void handleUploadSlotImage(slot.id, file);
+                                          e.target.value = "";
+                                        }}
+                                      />
+                                    </label>
+
+                                    {slot.url && (
+                                      <button
+                                        type="button"
+                                        onClick={() => void handleRemoveSlotImage(slot.id)}
+                                        aria-label={`Remove image from slot ${slotIdx + 1}`}
+                                        className="rounded border border-canvas-border p-1.5 text-ink-dim hover:text-red-400 hover:border-red-900/60 transition-colors"
+                                      >
+                                        <Trash2 className="h-3 w-3" />
+                                      </button>
+                                    )}
+                                  </div>
+                                </div>
+                              );
+                            })}
+                          </div>
+                        ))}
+                      </div>
+                    ) : (
+                                      <span
+                                        className={`text-xs font-display font-bold ${
+                                          slot.theme === "light"
+                                            ? "text-black/40"
+                                            : "text-white/30"
+                                        }`}
+                                      >
+                                        {slot.label || `Slot ${slotIdx + 1}`}
+                                      </span>
+                                    )}
+                                  </div>
+
+                                  <input
+                                    type="text"
+                                    placeholder="Caption / Title"
+                                    value={slot.caption || ""}
+                                    onChange={(e) =>
+                                      void handleSaveSlotMeta(slot.id, {
+                                        caption: e.target.value,
+                                        alt: e.target.value || `Slot ${slotIdx + 1}`,
+                                      })
+                                    }
+                                    className="w-full rounded border border-canvas-border bg-canvas-card px-2 py-1 text-[11px] text-ink placeholder:text-ink-dim focus:border-amber-warm focus:outline-none shrink-0"
+                                  />
+
+                                  <div className="flex items-center gap-1.5 shrink-0">
+                                    <label className="flex-1 cursor-pointer inline-flex items-center justify-center gap-1 rounded bg-white px-2 py-1.5 text-[11px] font-semibold text-black hover:bg-ink transition-colors">
+                                      <Upload className="h-3 w-3" />
+                                      {uploadingSlotId === slot.id
+                                        ? "Uploading..."
+                                        : slot.url
+                                        ? "Replace"
+                                        : "Upload"}
+                                      <input
+                                        type="file"
+                                        accept="image/*"
+                                        className="sr-only"
+                                        onChange={(e) => {
+                                          const file = e.target.files?.[0];
+                                          if (file) void handleUploadSlotImage(slot.id, file);
+                                          e.target.value = "";
+                                        }}
+                                      />
+                                    </label>
+
+                                    {slot.url && (
+                                      <button
+                                        type="button"
+                                        onClick={() => void handleRemoveSlotImage(slot.id)}
+                                        aria-label={`Remove image from slot ${slotIdx + 1}`}
+                                        className="rounded border border-canvas-border p-1.5 text-ink-dim hover:text-red-400 hover:border-red-900/60 transition-colors"
+                                      >
+                                        <Trash2 className="h-3 w-3" />
+                                      </button>
+                                    )}
+                                  </div>
+                                </div>
+                              );
+                            })}
+                          </div>
+                        ))}
+                      </div>
+                    ) : activeBoard.layout === "brand-flyer" ? (
+                      <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-5 gap-2.5">
+                        {[
+                          { indices: [0, 1], rows: "grid-rows-[1fr_1.55fr]", labels: ["Top L · Square", "Bot L · Tall"] },
+                          { indices: [2, 3], rows: "grid-rows-[1.18fr_1fr]", labels: ["Top C1 · Tall", "Bot C1 · Box"] },
+                          { indices: [4, 5], rows: "grid-rows-[1.18fr_1fr]", labels: ["Top C2 · Tall", "Bot C2 · Box"] },
+                          { indices: [6, 7], rows: "grid-rows-[1.18fr_1fr]", labels: ["Top C3 · Tall", "Bot C3 · Box"] },
+                          { indices: [8, 9], rows: "grid-rows-[1fr_1.55fr]", labels: ["Top R · Square", "Bot R · Tall"] },
+                        ].map((col, colIdx) => (
+                          <div key={colIdx} className={`grid ${col.rows} gap-2.5`}>
+                            {col.indices.map((slotIdx, rowIdx) => {
+                              const slot = activeBoard.slots[slotIdx];
+                              if (!slot) return null;
+                              return (
+                                <div
+                                  key={slot.id}
+                                  className="rounded-md border border-canvas-border bg-canvas-soft p-2 flex flex-col gap-2 min-h-0"
+                                >
+                                  <div className="flex items-center justify-between text-[10px] text-ink-dim shrink-0">
+                                    <span className="font-semibold text-ink">
+                                      #{slotIdx + 1} · {col.labels[rowIdx]}
+                                    </span>
+                                    <select
+                                      value={slot.theme || "dark"}
+                                      onChange={(e) =>
+                                        void handleSaveSlotMeta(slot.id, {
+                                          theme: e.target.value as "dark" | "light",
+                                        })
+                                      }
+                                      aria-label={`Slot ${slotIdx + 1} background`}
+                                      className="rounded border border-canvas-border bg-canvas-card px-1 py-0.5 text-[10px] text-ink-soft"
+                                    >
+                                      <option value="dark">Dark</option>
+                                      <option value="light">Light</option>
+                                    </select>
+                                  </div>
+
+                                  <div
+                                    className={`relative flex-1 min-h-[100px] w-full overflow-hidden rounded border border-canvas-border flex items-center justify-center ${
                                       slot.theme === "light" ? "bg-[#F5F5F3]" : "bg-[#0B0B0C]"
                                     }`}
                                   >
@@ -831,7 +1172,118 @@ export default function AdminPage() {
                                 alt={slot.alt}
                                 className="h-full w-full object-cover"
                               />
-                            ) : (
+                            ) : activeBoard.layout === "brand-flyer" ? (
+                      <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-5 gap-2.5">
+                        {[
+                          { indices: [0, 1], rows: "grid-rows-[1fr_1.55fr]", labels: ["Top L · Square", "Bot L · Tall"] },
+                          { indices: [2, 3], rows: "grid-rows-[1.18fr_1fr]", labels: ["Top C1 · Tall", "Bot C1 · Box"] },
+                          { indices: [4, 5], rows: "grid-rows-[1.18fr_1fr]", labels: ["Top C2 · Tall", "Bot C2 · Box"] },
+                          { indices: [6, 7], rows: "grid-rows-[1.18fr_1fr]", labels: ["Top C3 · Tall", "Bot C3 · Box"] },
+                          { indices: [8, 9], rows: "grid-rows-[1fr_1.55fr]", labels: ["Top R · Square", "Bot R · Tall"] },
+                        ].map((col, colIdx) => (
+                          <div key={colIdx} className={`grid ${col.rows} gap-2.5`}>
+                            {col.indices.map((slotIdx, rowIdx) => {
+                              const slot = activeBoard.slots[slotIdx];
+                              if (!slot) return null;
+                              return (
+                                <div
+                                  key={slot.id}
+                                  className="rounded-md border border-canvas-border bg-canvas-soft p-2 flex flex-col gap-2 min-h-0"
+                                >
+                                  <div className="flex items-center justify-between text-[10px] text-ink-dim shrink-0">
+                                    <span className="font-semibold text-ink">
+                                      #{slotIdx + 1} · {col.labels[rowIdx]}
+                                    </span>
+                                    <select
+                                      value={slot.theme || "dark"}
+                                      onChange={(e) =>
+                                        void handleSaveSlotMeta(slot.id, {
+                                          theme: e.target.value as "dark" | "light",
+                                        })
+                                      }
+                                      aria-label={`Slot ${slotIdx + 1} background`}
+                                      className="rounded border border-canvas-border bg-canvas-card px-1 py-0.5 text-[10px] text-ink-soft"
+                                    >
+                                      <option value="dark">Dark</option>
+                                      <option value="light">Light</option>
+                                    </select>
+                                  </div>
+
+                                  <div
+                                    className={`relative flex-1 min-h-[100px] w-full overflow-hidden rounded border border-canvas-border flex items-center justify-center ${
+                                      slot.theme === "light" ? "bg-[#F5F5F3]" : "bg-[#0B0B0C]"
+                                    }`}
+                                  >
+                                    {slot.url ? (
+                                      <img
+                                        src={slot.url}
+                                        alt={slot.alt}
+                                        className="absolute inset-0 h-full w-full object-cover"
+                                      />
+                                    ) : (
+                                      <span
+                                        className={`text-xs font-display font-bold ${
+                                          slot.theme === "light"
+                                            ? "text-black/40"
+                                            : "text-white/30"
+                                        }`}
+                                      >
+                                        {slot.label || `Slot ${slotIdx + 1}`}
+                                      </span>
+                                    )}
+                                  </div>
+
+                                  <input
+                                    type="text"
+                                    placeholder="Caption / Title"
+                                    value={slot.caption || ""}
+                                    onChange={(e) =>
+                                      void handleSaveSlotMeta(slot.id, {
+                                        caption: e.target.value,
+                                        alt: e.target.value || `Slot ${slotIdx + 1}`,
+                                      })
+                                    }
+                                    className="w-full rounded border border-canvas-border bg-canvas-card px-2 py-1 text-[11px] text-ink placeholder:text-ink-dim focus:border-amber-warm focus:outline-none shrink-0"
+                                  />
+
+                                  <div className="flex items-center gap-1.5 shrink-0">
+                                    <label className="flex-1 cursor-pointer inline-flex items-center justify-center gap-1 rounded bg-white px-2 py-1.5 text-[11px] font-semibold text-black hover:bg-ink transition-colors">
+                                      <Upload className="h-3 w-3" />
+                                      {uploadingSlotId === slot.id
+                                        ? "Uploading..."
+                                        : slot.url
+                                        ? "Replace"
+                                        : "Upload"}
+                                      <input
+                                        type="file"
+                                        accept="image/*"
+                                        className="sr-only"
+                                        onChange={(e) => {
+                                          const file = e.target.files?.[0];
+                                          if (file) void handleUploadSlotImage(slot.id, file);
+                                          e.target.value = "";
+                                        }}
+                                      />
+                                    </label>
+
+                                    {slot.url && (
+                                      <button
+                                        type="button"
+                                        onClick={() => void handleRemoveSlotImage(slot.id)}
+                                        aria-label={`Remove image from slot ${slotIdx + 1}`}
+                                        className="rounded border border-canvas-border p-1.5 text-ink-dim hover:text-red-400 hover:border-red-900/60 transition-colors"
+                                      >
+                                        <Trash2 className="h-3 w-3" />
+                                      </button>
+                                    )}
+                                  </div>
+                                </div>
+                              );
+                            })}
+                          </div>
+                        ))}
+                      </div>
+                    ) : (
                               <span
                                 className={`text-xs font-display font-bold ${
                                   slot.theme === "light"

@@ -411,13 +411,13 @@ def create_board(
         category=payload.category.strip(),
         meta_label=payload.metaLabel.strip(),
         meta_value=payload.metaValue.strip(),
-        layout=payload.layout if payload.layout in {"brand-identity", "grid-3x3"} else "grid-3x3",
+        layout=payload.layout if payload.layout in {"brand-identity", "brand-flyer", "grid-3x3"} else "grid-3x3",
         frame_color=payload.frameColor if payload.frameColor in {"white", "black"} else "white",
         palette_json=json.dumps(payload.palette),
         sort_order=count,
     )
     db.add(board)
-    slot_count = 5 if board.layout == "brand-identity" else 9
+    slot_count = 8 if board.layout == "brand-identity" else 10 if board.layout == "brand-flyer" else 9
     for idx in range(slot_count):
         db.add(
             BoardImageSlotModel(

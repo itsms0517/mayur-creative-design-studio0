@@ -40,7 +40,7 @@ CREATE TABLE IF NOT EXISTS portfolio_boards (
     category        VARCHAR(120) NOT NULL,
     meta_label      VARCHAR(80) NOT NULL DEFAULT 'CATEGORY',
     meta_value      VARCHAR(200) NOT NULL DEFAULT '',
-    layout          VARCHAR(32) NOT NULL DEFAULT 'grid-3x3' CHECK (layout IN ('brand-identity', 'grid-3x3')),
+    layout          VARCHAR(32) NOT NULL DEFAULT 'grid-3x3' CHECK (layout IN ('brand-identity', 'brand-flyer', 'grid-3x3')),
     frame_color     VARCHAR(16) NOT NULL DEFAULT 'white' CHECK (frame_color IN ('white', 'black')),
     palette_json    TEXT NOT NULL DEFAULT '[]',
     sort_order      INT NOT NULL DEFAULT 0,
@@ -100,7 +100,7 @@ ON CONFLICT (id) DO NOTHING;
 -- Seed 6 default portfolio boards
 INSERT INTO portfolio_boards (id, title, category, meta_label, meta_value, layout, frame_color, palette_json, sort_order) VALUES
 ('board-brand-identity', 'Brand Identity',   'Brand Identity',   'INDUSTRY',   'Coffee & Botanicals',          'brand-identity', 'white', '["#2E5339","#A86C3A","#070708"]', 0),
-('board-brand-flyer',    'Brand Flyer',      'Brand Flyer',      'CAMPAIGN',   'Brand Launch Campaigns',       'grid-3x3',       'white', '[]',                              1),
+('board-brand-flyer',    'Brand Flyer',      'Brand Flyer',      'CAMPAIGN',   'Brand Launch Campaigns',       'brand-flyer',    'white', '[]',                              1),
 ('board-logo-dark',      'Logo Design',      'Logo Design',      'COLLECTION', 'Dark Monograms & Wordmarks',   'grid-3x3',       'white', '[]',                              2),
 ('board-logo-light',     'Logo Design',      'Logo Design',      'COLLECTION', 'Light Marks & Identity Icons', 'grid-3x3',       'black', '[]',                              3),
 ('board-music-art',      'Album/Music Arts', 'Album/Music Arts', 'CATEGORY',   'Cover Art & Visualizers',      'grid-3x3',       'white', '[]',                              4),
@@ -127,6 +127,7 @@ INSERT INTO board_image_slots (id, board_id, slot_index, url, alt, caption, labe
 ('bf-extra-1', 'board-brand-flyer', 6, NULL, 'Flyer 07', 'Flyer 07', 'Flyer 07', 'dark'),
 ('bf-extra-2', 'board-brand-flyer', 7, NULL, 'Flyer 08', 'Flyer 08', 'Flyer 08', 'dark'),
 ('bf-extra-3', 'board-brand-flyer', 8, NULL, 'Flyer 09', 'Flyer 09', 'Flyer 09', 'dark'),
+('bf-extra-4', 'board-brand-flyer', 9, NULL, 'Flyer 10', 'Flyer 10', 'Flyer 10', 'dark'),
 
 ('logo-dark-1', 'board-logo-dark', 0, NULL, 'KORA artwork slot 1',  'KORA',  'KORA',  'dark'),
 ('logo-dark-2', 'board-logo-dark', 1, NULL, 'VELO artwork slot 2',  'VELO',  'VELO',  'dark'),
